@@ -113,6 +113,8 @@ class FUTR(nn.Module):
             T.RandomApply([T.ColorJitter(contrast = (0.7, 1.2))], p = 0.25),
             T.RandomApply([T.GaussianBlur(5)], p = 0.25),
             T.RandomHorizontalFlip(),
+            T.RandomApply([T.RandomResizedCrop((224, 224), scale=(0.7, 1.0), ratio=(0.9, 1.1))], p=0.5),
+            T.RandomApply([T.RandomErasing(p=1.0, scale=(0.02, 0.15))], p=0.25),
         ])
         #Standarization
         self.standarization = T.Compose([
@@ -176,6 +178,10 @@ class FUTR(nn.Module):
         pos = rearrange(pos, 'b t c -> t b c')
         action_query = rearrange(action_query, 'b t c -> t b c')
         src, tgt = self.transformer(src, tgt, src_key_padding_mask, src_mask, tgt_mask, None, action_query, pos, None)
+        # Padded positions (all keys masked) can produce NaN via softmax(-inf,...,-inf).
+        # Replace NaN/inf with 0 so downstream losses remain valid.
+        src = torch.nan_to_num(src)
+        tgt = torch.nan_to_num(tgt)
 
         tgt = rearrange(tgt, 't b c -> b t c')
         src = rearrange(src, 't b c -> b t c')

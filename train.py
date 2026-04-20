@@ -166,6 +166,7 @@ def train(args, model, train_loader, val_loader, optimizer, scheduler, criterion
                 if use_actionness:
                     # Calculate actionness loss
                     output_actionness = output_actionness if args.CALF_matching else outputs['actionness']
+                    output_actionness = torch.nan_to_num(output_actionness)
                     output_actionness = output_actionness.view(-1).to(device)
                     target_actionness = target_actionness.contiguous().view(-1)
                     actionness_loss, actionness_stats = cal_actionness_performance(output_actionness, target_actionness, threshold=0.5)
@@ -359,6 +360,7 @@ def train(args, model, train_loader, val_loader, optimizer, scheduler, criterion
                     if use_actionness:
                         # Calculate actionness loss
                         output_actionness = output_actionness if args.CALF_matching else outputs['actionness']
+                        output_actionness = torch.nan_to_num(output_actionness)
                         output_actionness = output_actionness.view(-1).to(device)
                         target_actionness = target_actionness.contiguous().view(-1)
                         actionness_loss, actionness_stats = cal_actionness_performance(output_actionness, target_actionness, threshold=0.5)
